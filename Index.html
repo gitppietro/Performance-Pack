@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title><?= appTitle ?></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                500: '#3b82f6',
+                700: '#1d4ed8',
+                900: '#1e3a8a',
+                950: '#172554',
+              },
+            },
+            boxShadow: {
+              executive: '0 24px 60px rgba(15, 23, 42, 0.10)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --bg: #eef5ff;
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-strong: #ffffff;
+        --ink: #0b1f49;
+        --muted: #5f77a5;
+        --line: rgba(11, 31, 73, 0.12);
+        --blue-950: #08245d;
+        --blue-900: #0b2f74;
+        --blue-800: #0f4db3;
+        --blue-700: #1c6ae4;
+        --blue-600: #3d82eb;
+        --blue-100: #dbeafe;
+        --blue-050: #eff6ff;
+        --alert: #d94b65;
+        --alert-soft: #ffe5ea;
+        --warning: #b7791f;
+        --warning-soft: #fff4de;
+        --success: #0f766e;
+        --success-soft: #daf5f2;
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --shadow: 0 24px 48px rgba(11, 31, 73, 0.10);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background:
+          radial-gradient(circle at top left, rgba(28, 106, 228, 0.12), transparent 22%),
+          radial-gradient(circle at top right, rgba(11, 47, 116, 0.08), transparent 18%),
+          linear-gradient(180deg, #f7fbff 0%, var(--bg) 100%);
+        color: var(--ink);
+        font-family: 'Inter', sans-serif;
+      }
+
+      .shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 22px 26px;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-900) 44%, var(--blue-700) 100%);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: '';
+        position: absolute;
+        right: -70px;
+        bottom: -90px;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .hero-subtitle {
+        margin: 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.74);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(36px, 5vw, 58px);
+        line-height: 0.95;
+      }
+
+      .hero-meta {
+        margin-top: 10px;
+        font-size: 13px;
+        color: rgba(255,255,255,0.80);
+      }
+
+      #app { margin-top: 20px; }
+
+      .loading,
+      .error,
+      .empty {
+        padding: 38px;
+        border-radius: var(--radius-xl);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        text-align: center;
+      }
+
+      .controls,
+      .summary-grid,
+      .app-layout {
+        margin-top: 18px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .control-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .select {
+        min-width: 230px;
+        border: 1px solid rgba(15, 77, 179, 0.18);
+        border-radius: 999px;
+        padding: 11px 16px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+      }
+
+      .summary-card,
+      .section-shell,
+      .section-nav {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .summary-card {
+        padding: 18px;
+        background: var(--surface);
+      }
+
+      .summary-card__label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .summary-card__value {
+        margin: 10px 0 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      .summary-card__value.negative { color: var(--alert); }
+      .summary-card__value.positive { color: var(--success); }
+      .positive {
+        color: var(--success);
+        font-weight: 700;
+      }
+      .negative {
+        color: var(--alert);
+        font-weight: 700;
+      }
+
+      .app-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .content-stage {
+        min-width: 0;
+      }
+
+      .section-shell {
+        padding: 22px;
+        background: var(--surface);
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: end;
+        margin-bottom: 18px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 26px;
+      }
+
+      .section-header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+
+      .story-grid,
+      .pair-grid,
+      .stat-grid,
+      .panel-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .story-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: stretch;
+      }
+
+      .pair-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .panel-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+
+      .section-subtitle {
+        margin: 22px 0 12px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--blue-900);
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(11, 31, 73, 0.08);
+      }
+
+      .section-subtitle--overview {
+        padding: 10px 14px;
+        border-bottom: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, rgba(28, 106, 228, 0.14) 0%, rgba(28, 106, 228, 0.05) 72%, rgba(28, 106, 228, 0) 100%);
+      }
+
+      .chart-card,
+      .story-card,
+      .panel,
+      .mini-stat {
+        border-radius: var(--radius-md);
+        background: var(--surface-strong);
+        border: 1px solid rgba(11, 31, 73, 0.08);
+      }
+
+      .story-card,
+      .chart-card,
+      .panel {
+        padding: 18px;
+      }
+
+      .chart-card--mist {
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.92) 100%);
+      }
+
+      .story-card--hero {
+        background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.96) 100%);
+      }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .eyebrow--constraint {
+        font-size: 15px;
+        letter-spacing: 0.18em;
+        color: var(--blue-900);
+      }
+
+      .feature-value {
+        margin: 8px 0 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 46px;
+        line-height: 0.95;
+      }
+
+      .feature-note,
+      .panel-copy,
+      .chart-note {
+        margin: 10px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .mini-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .mini-stat-grid--four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .constraints-top-grid {
+        display: grid;
+        grid-template-columns: 0.8fr 1.1fr 1.1fr;
+        gap: 14px;
+      }
+
+      .mini-stat {
+        padding: 14px;
+      }
+
+      .mini-stat__label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .mini-stat__value {
+        margin: 10px 0 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 26px;
+        line-height: 1;
+      }
+
+      .mini-stat__value.negative { color: var(--alert); }
+      .mini-stat__value.positive { color: var(--success); }
+
+      .chart-card__top,
+      .panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: end;
+        gap: 12px;
+      }
+
+      .chart-card__title,
+      .panel h3 {
+        margin: 6px 0 0;
+        font-size: 22px;
+        line-height: 1;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .panel h3 {
+        font-size: 16px;
+        line-height: 1.2;
+      }
+
+      .panel-copy {
+        margin-top: 6px;
+      }
+
+      .panel-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .metric-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        font-size: 14px;
+      }
+
+      .metric-row strong { font-weight: 700; }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: var(--blue-100);
+        color: var(--blue-800);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .chip--critical {
+        background: var(--alert-soft);
+        color: var(--alert);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .legend__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .legend__dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+      }
+
+      .target-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.76);
+        color: var(--blue-900);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .e2e-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .donut-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .donut-card {
+        padding: 18px 14px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        border: 1px solid rgba(11, 31, 73, 0.08);
+        text-align: center;
+      }
+
+      .donut-svg {
+        width: 100%;
+        max-width: 180px;
+        height: auto;
+        display: block;
+        margin: 0 auto 10px;
+      }
+
+      .donut-track {
+        fill: none;
+        stroke: rgba(11, 31, 73, 0.10);
+        stroke-width: 18;
+        stroke-linecap: round;
+      }
+
+      .donut-fill {
+        fill: none;
+        stroke-width: 18;
+        stroke-linecap: round;
+      }
+
+      .donut-card__label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .donut-card__value {
+        margin: 8px 0 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 28px;
+        line-height: 1;
+      }
+
+      .donut-card__meta {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .chart-shell {
+        margin-top: 14px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        border: 1px solid rgba(11, 31, 73, 0.08);
+        padding: 10px 12px 4px;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .chart-grid-line {
+        stroke: rgba(11, 31, 73, 0.14);
+        stroke-width: 1.2;
+      }
+
+      .chart-axis {
+        stroke: rgba(11, 31, 73, 0.42);
+        stroke-width: 1.5;
+      }
+
+      .chart-zero-line {
+        stroke: rgba(11, 31, 73, 0.18);
+        stroke-width: 1;
+        stroke-dasharray: 4 4;
+      }
+
+      .chart-label {
+        fill: #6b7da7;
+        font-size: 13px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+      }
+
+      .chart-label--soft {
+        fill: #7d90b1;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .chart-axis-label {
+        fill: #48638f;
+        font-size: 13px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+      }
+
+      .chart-reference-label {
+        fill: #0f766e;
+        font-size: 15px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+      }
+
+      .chart-value-label {
+        fill: #0b1f49;
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        paint-order: stroke;
+        stroke: rgba(255,255,255,0.92);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+
+      .chart-tornado-value {
+        fill: #0b1f49;
+        font-size: 15px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+      }
+
+      .chart-path {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .chart-dot {
+        stroke: #fff;
+        stroke-width: 2;
+      }
+
+      .chart-empty {
+        padding: 36px 14px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .delta-positive {
+        color: var(--success);
+        font-weight: 700;
+      }
+
+      .delta-negative {
+        color: var(--alert);
+        font-weight: 700;
+      }
+
+      .risk-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .risk-badge--critical {
+        background: var(--alert-soft);
+        color: var(--alert);
+      }
+
+      .risk-badge--caution {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      .risk-badge--acceptable {
+        background: var(--blue-100);
+        color: var(--blue-800);
+      }
+
+      .risk-badge--ok {
+        background: var(--success-soft);
+        color: var(--success);
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--line);
+        background: #fff;
+        margin-top: 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+      }
+
+      th,
+      td {
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid rgba(11, 31, 73, 0.08);
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      th {
+        background: var(--blue-050);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .section-nav {
+        position: sticky;
+        top: 24px;
+        padding: 18px;
+        background: linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 100%);
+        color: #fff;
+      }
+
+      .section-nav h3 {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.76);
+      }
+
+      .section-nav__list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .section-nav__button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 16px;
+        background: rgba(255,255,255,0.06);
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      }
+
+      .section-nav__button:hover {
+        transform: translateY(-1px);
+        background: rgba(255,255,255,0.12);
+      }
+
+      .section-nav__button.is-active {
+        background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+        color: var(--blue-950);
+        border-color: transparent;
+      }
+
+      .section-nav__label {
+        display: grid;
+        gap: 2px;
+      }
+
+      .section-nav__title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .section-nav__meta {
+        font-size: 11px;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      .section-nav__button.is-active .section-nav__meta {
+        opacity: 0.56;
+      }
+
+      .footer-note {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: var(--radius-lg);
+        background: rgba(255,255,255,0.78);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 1180px) {
+        .app-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .section-nav {
+          position: static;
+          order: -1;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .story-grid,
+        .pair-grid,
+        .stat-grid,
+        .panel-grid,
+        .mini-stat-grid,
+        .constraints-top-grid,
+        .e2e-layout,
+        .donut-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shell { padding: 14px; }
+
+        .hero,
+        .section-shell {
+          padding: 18px;
+        }
+
+        .controls {
+          padding: 14px;
+        }
+
+        .story-grid,
+        .pair-grid,
+        .stat-grid,
+        .panel-grid,
+        .mini-stat-grid,
+        .constraints-top-grid,
+        .e2e-layout,
+        .donut-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .select {
+          min-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <div class="shell mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <header class="hero rounded-[28px] bg-gradient-to-br from-brand-950 via-brand-900 to-brand-500 text-white shadow-executive ring-1 ring-white/10">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0">
+            <p class="hero-subtitle">Digital version</p>
+            <h1><?= appTitle ?></h1>
+            <div class="hero-meta" id="heroMeta">Loading...</div>
+          </div>
+          <div id="heroControls" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75 backdrop-blur-sm">
+            Loading month...
+          </div>
+        </div>
+      </header>
+
+      <main id="app" class="mt-5">
+        <section class="loading rounded-3xl border border-slate-200/80 bg-white/90 px-6 py-12 text-center text-slate-500 shadow-lg shadow-slate-200/70 backdrop-blur">Loading the report...</section>
+      </main>
+    </div>
+
+    <script>
+      const INITIAL_MONTH = <?= JSON.stringify(initialMonthKey || '') ?>;
+      const SECTION_DEFS = [
+        { id: 'service-overview', label: 'Service Overview', order: '01' },
+        { id: 'constraints', label: 'Constraints', order: '02' },
+        { id: 'demand-overview', label: 'Demand Overview', order: '03' },
+        { id: 'network-capacity', label: 'Network Capacity', order: '04' },
+      ];
+      const SERIES_COLORS = ['#1c6ae4', '#0f4db3', '#0f766e', '#d94b65', '#b7791f'];
+      const state = {
+        bootstrap: null,
+        activeMonthKey: INITIAL_MONTH,
+        activeSection: 'service-overview',
+        activeNetworkProcess: 'All',
+      };
+
+      document.addEventListener('DOMContentLoaded', loadApp);
+
+      function loadApp() {
+        google.script.run
+          .withSuccessHandler((bootstrap) => {
+            state.bootstrap = bootstrap;
+            state.activeMonthKey =
+              state.activeMonthKey && bootstrap.reportsByMonth[state.activeMonthKey]
+                ? state.activeMonthKey
+                : bootstrap.activeMonthKey;
+            document.getElementById('heroMeta').textContent =
+              `Last updated ${formatTimestamp(bootstrap.generatedAt)}`;
+            renderApp();
+          })
+          .withFailureHandler((error) => {
+            document.getElementById('app').innerHTML =
+              `<section class="error rounded-3xl border border-rose-200 bg-white px-6 py-10 text-center text-rose-600 shadow-lg shadow-rose-100/70">Could not load the app: ${escapeHtml(String(error && error.message ? error.message : error))}</section>`;
+          })
+          .getAppBootstrap(state.activeMonthKey);
+      }
+
+      function renderApp() {
+        if (!state.bootstrap || !state.bootstrap.months || !state.bootstrap.months.length) {
+          document.getElementById('heroControls').innerHTML = 'No month data available.';
+          document.getElementById('app').innerHTML =
+            '<section class="empty rounded-3xl border border-slate-200/80 bg-white/90 px-6 py-10 text-center text-slate-500 shadow-lg shadow-slate-200/70">No monthly data is available yet.</section>';
+          return;
+        }
+
+        const report = getActiveReport();
+        if (!report) {
+          document.getElementById('heroControls').innerHTML = 'No report for selected month.';
+          document.getElementById('app').innerHTML =
+            '<section class="empty rounded-3xl border border-slate-200/80 bg-white/90 px-6 py-10 text-center text-slate-500 shadow-lg shadow-slate-200/70">No report is available for the selected month.</section>';
+          return;
+        }
+
+        document.getElementById('heroControls').innerHTML = `
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/65">Select month</span>
+            <select id="monthSelect" class="select min-w-[180px] rounded-xl border border-white/10 bg-white/92 px-3 py-2 text-sm font-medium text-slate-800 shadow-none transition focus:border-blue-300 focus:ring-blue-300">
+              ${state.bootstrap.months
+                .map(
+                  (month) => `
+                    <option value="${month.key}" ${month.key === state.activeMonthKey ? 'selected' : ''}>
+                      ${escapeHtml(month.label)}
+                    </option>
+                  `
+                )
+                .join('')}
+            </select>
+          </div>
+        `;
+
+        document.getElementById('app').innerHTML = `
+          <section class="summary-grid mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+            ${report.summaryCards.map(renderSummaryCard).join('')}
+          </section>
+
+          <div class="app-layout mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
+            <div class="content-stage min-w-0">
+              ${renderActiveSection(report)}
+            </div>
+
+            <aside class="section-nav rounded-[28px] bg-gradient-to-b from-brand-950 via-brand-900 to-blue-700 p-5 text-white shadow-executive ring-1 ring-white/10">
+              <h3 class="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/70">Sections</h3>
+              <div class="section-nav__list space-y-2">
+                ${SECTION_DEFS.map(renderSectionButton).join('')}
+              </div>
+            </aside>
+          </div>
+
+          <section class="footer-note mt-5 rounded-3xl border border-slate-200/80 bg-white/80 px-4 py-4 text-sm text-slate-500 shadow-sm backdrop-blur">
+            Percentages are rounded to whole numbers except OTIF.
+          </section>
+        `;
+
+        bindEvents();
+        syncUrl();
+      }
+
+      function getActiveReport() {
+        return state.bootstrap && state.bootstrap.reportsByMonth
+          ? state.bootstrap.reportsByMonth[state.activeMonthKey]
+          : null;
+      }
+
+      function bindEvents() {
+        const monthSelect = document.getElementById('monthSelect');
+        if (monthSelect) {
+          monthSelect.addEventListener('change', (event) => {
+            state.activeMonthKey = event.target.value;
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll('[data-section]').forEach((button) => {
+          button.addEventListener('click', () => {
+            state.activeSection = button.getAttribute('data-section');
+            renderApp();
+          });
+        });
+
+        const networkProcessSelect = document.getElementById('networkProcessSelect');
+        if (networkProcessSelect) {
+          networkProcessSelect.addEventListener('change', (event) => {
+            state.activeNetworkProcess = event.target.value;
+            renderApp();
+          });
+        }
+      }
+
+      function renderSectionButton(section) {
+        const activeClass = state.activeSection === section.id ? 'is-active' : '';
+        return `
+          <button type="button" class="section-nav__button ${activeClass}" data-section="${section.id}">
+            <span class="section-nav__label">
+              <span class="section-nav__title">${escapeHtml(section.label)}</span>
+            </span>
+          </button>
+        `;
+      }
+
+      function renderActiveSection(report) {
+        if (state.activeSection === 'constraints') return renderConstraintsSection(report);
+        if (state.activeSection === 'demand-overview') return renderDemandSection(report);
+        if (state.activeSection === 'network-capacity') return renderNetworkCapacitySection(report);
+        return renderServiceOverviewSection(report);
+      }
+
+      function renderServiceOverviewSection(report) {
+        const serviceOverview = report.serviceOverview;
+        const atpDs = findCurrentMetric(serviceOverview.atpCurrent, 'DS');
+        const atpDp = findCurrentMetric(serviceOverview.atpCurrent, 'DP');
+        const atpFg = findCurrentMetric(serviceOverview.atpCurrent, 'FG');
+        return `
+          <section class="section-shell rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-lg shadow-slate-200/70 backdrop-blur">
+            <div class="section-header">
+              <div>
+                <h2>Service Overview</h2>
+                <p>Core Supply Performance metrics for ${escapeHtml(report.label)}.</p>
+              </div>
+            </div>
+
+            <div class="section-subtitle section-subtitle--overview">OTIF</div>
+            <div class="story-grid">
+              <article class="story-card story-card--hero">
+                <p class="eyebrow">OTIF Global</p>
+                <p class="feature-value">${formatValue(serviceOverview.otifGlobal, 'percent1')}</p>
+                ${renderLineChart({
+                  title: 'OTIF Global last 12 months',
+                  series: [{ name: 'OTIF Global', points: serviceOverview.otifHistory, color: '#1c6ae4' }],
+                  format: 'percent1',
+                  axisLabelFormat: 'percent',
+                  axisMin: 0.8,
+                  axisMax: 1,
+                  showLegend: false,
+                  referenceLines: [{ value: 0.985, label: 'target 98.5%', color: '#0f766e' }]
+                })}
+              </article>
+
+              <article class="story-card">
+                <p class="eyebrow">OTIF Regional</p>
+                <h3 class="chart-card__title">US, I8 and I7</h3>
+                <p class="panel-copy">Regional OTIF values for the selected reporting month.</p>
+                <div class="mini-stat-grid">
+                  ${serviceOverview.regionalOtif
+                    .map(
+                      (item) => `
+                        <article class="mini-stat ${getRegionalCardTone(item.region)}">
+                          <p class="mini-stat__label">${escapeHtml(item.region)}</p>
+                          <p class="mini-stat__value">${formatValue(item.value, 'percent1')}</p>
+                        </article>
+                      `
+                    )
+                    .join('')}
+                </div>
+              </article>
+            </div>
+
+            <div class="section-subtitle section-subtitle--overview">Backlogs &amp; Stockouts</div>
+            <div class="pair-grid">
+              <article class="chart-card">
+                <div class="chart-card__top">
+                  <div>
+                    <p class="eyebrow">Backlogs</p>
+                    <h3 class="chart-card__title">${formatValue(serviceOverview.backlogs, 'number')}</h3>
+                  </div>
+                </div>
+                ${renderLineChart({
+                  title: 'Backlogs last 12 months',
+                  series: [{ name: 'Backlogs', points: serviceOverview.backlogHistory, color: '#0f4db3' }],
+                  format: 'number',
+                  showLegend: false
+                })}
+              </article>
+
+              <article class="chart-card">
+                <div class="chart-card__top">
+                  <div>
+                    <p class="eyebrow">Stockouts</p>
+                    <h3 class="chart-card__title">${formatValue(serviceOverview.stockouts, 'number')}</h3>
+                  </div>
+                </div>
+                ${renderLineChart({
+                  title: 'Stockouts last 12 months',
+                  series: [{ name: 'Stockouts', points: serviceOverview.stockoutHistory, color: '#d94b65' }],
+                  format: 'number',
+                  showLegend: false
+                })}
+              </article>
+            </div>
+
+            <div class="section-subtitle section-subtitle--overview">Forecast Accuracy &amp; Bias</div>
+            <div class="pair-grid">
+              <article class="chart-card">
+                <div class="chart-card__top">
+                  <div>
+                    <p class="eyebrow">Forecast Accuracy</p>
+                    <h3 class="chart-card__title">${formatValue(serviceOverview.forecastAccuracy, 'percent')}</h3>
+                  </div>
+                </div>
+                ${renderLineChart({
+                  title: 'Forecast Accuracy last 12 months',
+                  series: [{ name: 'Forecast Accuracy', points: serviceOverview.faHistory, color: '#1c6ae4' }],
+                  format: 'percent',
+                  axisMin: 0,
+                  axisMax: 1,
+                  showLegend: false
+                })}
+              </article>
+
+              <article class="chart-card">
+                <div class="chart-card__top">
+                  <div>
+                    <p class="eyebrow">Bias MT</p>
+                    <h3 class="chart-card__title ${getSignedClass(serviceOverview.biasMt)}">${formatValue(serviceOverview.biasMt, 'percentSigned')}</h3>
+                  </div>
+                </div>
+                ${renderLineChart({
+                  title: 'Bias MT last 12 months',
+                  series: [{ name: 'Bias MT', points: serviceOverview.biasHistory, color: '#d94b65' }],
+                  format: 'percentSigned',
+                  showLegend: false
+                })}
+              </article>
+            </div>
+
+            <div class="section-subtitle section-subtitle--overview">Adherence To Plan</div>
+            <article class="chart-card" style="margin-top: 14px;">
+              <div class="chart-card__top">
+                <div>
+                  <p class="eyebrow">Adherence To Plan</p>
+                  <h3 class="chart-card__title">DS, DP and FG</h3>
+                  <p class="chart-note">Monthly ATP trend split into separate views by Supply stage.</p>
+                </div>
+              </div>
+              <div class="panel-grid">
+                <article class="chart-card">
+                  <div class="chart-card__top">
+                    <div>
+                      <p class="eyebrow">ATP DS</p>
+                      <h3 class="chart-card__title">${formatValue(atpDs, 'percent')}</h3>
+                    </div>
+                  </div>
+                  ${renderLineChart({
+                    title: 'ATP DS last 12 months',
+                    series: [findSeriesByName(serviceOverview.atpHistory, 'DS', '#1c6ae4')],
+                    format: 'percent',
+                    showLegend: false
+                  })}
+                </article>
+                <article class="chart-card">
+                  <div class="chart-card__top">
+                    <div>
+                      <p class="eyebrow">ATP DP</p>
+                      <h3 class="chart-card__title">${formatValue(atpDp, 'percent')}</h3>
+                    </div>
+                  </div>
+                  ${renderLineChart({
+                    title: 'ATP DP last 12 months',
+                    series: [findSeriesByName(serviceOverview.atpHistory, 'DP', '#0f4db3')],
+                    format: 'percent',
+                    showLegend: false
+                  })}
+                </article>
+                <article class="chart-card">
+                  <div class="chart-card__top">
+                    <div>
+                      <p class="eyebrow">ATP FG</p>
+                      <h3 class="chart-card__title">${formatValue(atpFg, 'percent')}</h3>
+                    </div>
+                  </div>
+                  ${renderLineChart({
+                    title: 'ATP FG last 12 months',
+                    series: [findSeriesByName(serviceOverview.atpHistory, 'FG', '#0f766e')],
+                    format: 'percent',
+                    showLegend: false
+                  })}
+                </article>
+              </div>
+            </article>
+
+            <div class="section-subtitle section-subtitle--overview">End-to-End Lead Time</div>
+            <article class="story-card" style="margin-top: 14px;">
+              <div class="chart-card__top">
+                <div>
+                  <p class="eyebrow">E2E Lead Time</p>
+                  <h3 class="chart-card__title">Lead Time In Days</h3>
+                </div>
+              </div>
+              <div class="e2e-layout" style="margin-top: 18px;">
+                <article class="story-card story-card--hero">
+                  <p class="eyebrow">Total Lead Time</p>
+                  <p class="feature-value">${formatValue(serviceOverview.leadTimeTotal, 'number')}</p>
+                  <p class="feature-note">Total end-to-end lead time in days for the selected reporting month.</p>
+                </article>
+                <div class="donut-grid">
+                  ${serviceOverview.leadTimeCurrent
+                    .map((item, index) =>
+                      renderLeadTimeDonut(
+                        item,
+                        serviceOverview.leadTimeTotal,
+                        ['#1c6ae4', '#0f4db3', '#0f766e'][index % 3]
+                      )
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </article>
+          </section>
+        `;
+      }
+
+      function renderConstraintsSection(report) {
+        const constraints = report.constraints;
+        return `
+          <section class="section-shell rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-lg shadow-slate-200/70 backdrop-blur">
+            <div class="section-header">
+              <div>
+                <h2>Constraints</h2>
+                <p>Constraint level 3 / 4 historical trend</p>
+              </div>
+            </div>
+
+            <div class="constraints-top-grid">
+              <article class="story-card">
+                <p class="mini-stat__label">Constrained Total for Selected Month</p>
+                <p class="feature-value" style="font-size: 54px;">${formatValue(constraints.total, 'number')}</p>
+              </article>
+              ${constraints.levels
+                .map(
+                  (group) => `
+                    <article class="panel">
+                      <div class="panel-head">
+                        <div>
+                          <p class="eyebrow eyebrow--constraint">${escapeHtml(group.level)}</p>
+                          <h3 style="display:inline-flex; align-items:center; justify-content:center; min-width:56px; border:1px solid rgba(148,163,184,0.35); border-radius:12px; background:#ffffff; padding:8px 14px; box-shadow:0 8px 22px rgba(15,23,42,0.06);">${formatValue(group.count, 'number')}</h3>
+                        </div>
+                      </div>
+                      <div class="chips">
+                        ${group.products.length
+                          ? group.products
+                              .map(
+                                (item) => `
+                                  <span class="chip ${group.level === 'CL4' ? 'chip--critical' : ''}">
+                                    ${escapeHtml(item.product)}
+                                  </span>
+                                `
+                              )
+                              .join('')
+                          : '<span class="chip">No products</span>'}
+                      </div>
+                    </article>
+                  `
+                )
+                .join('')}
+            </div>
+
+            <article class="chart-card chart-card--mist" style="margin-top: 14px;">
+              <div class="chart-card__top">
+                <div>
+                  <p class="eyebrow">Monthly Constraint Trend</p>
+                  <h3 class="chart-card__title">CL4 vs CL3</h3>
+                </div>
+              </div>
+              ${renderBarChart({
+                title: 'Constraint trend last 12 months',
+                series: [
+                  { name: 'CL4', points: constraints.history[0].points, color: '#d94b65' },
+                  { name: 'CL3', points: constraints.history[1].points, color: '#1c6ae4' }
+                ],
+                format: 'number',
+                showAxis: false,
+                showLegend: false,
+                showValueLabels: true,
+                xLabelClass: 'chart-label chart-label--soft'
+              })}
+            </article>
+          </section>
+        `;
+      }
+
+      function renderDemandSection(report) {
+        const groups = buildDemandGroups(report);
+        const combinedDemandRows = groups
+          .flatMap((group) =>
+            group.items.map((item) => ({
+              group: group.label,
+              ...item,
+            }))
+          )
+          .sort(
+            (left, right) =>
+              Math.abs(toChartNumber(right.deltaGrapiK) || 0) -
+              Math.abs(toChartNumber(left.deltaGrapiK) || 0)
+          );
+        const operationalBiasRows = ((report && report.operationalBias && report.operationalBias.products) || []).slice();
+        const biasColumns = getOperationalBiasColumns(operationalBiasRows);
+        const biasEmptyColspan = biasColumns.length + 3;
+
+        return `
+          <section class="section-shell rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-lg shadow-slate-200/70 backdrop-blur">
+            <div class="section-header">
+              <div>
+                <h2>Demand Overview</h2>
+                <p>Independent demand changes and operational bias for ${escapeHtml(report.label)}.</p>
+              </div>
+            </div>
+
+            <div class="pair-grid">
+              ${groups
+                .map(
+                  (group) => `
+                    <article class="chart-card">
+                      <div class="chart-card__top">
+                        <div>
+                          <p class="eyebrow">${escapeHtml(String(group.label || '').toUpperCase())}</p>
+                          <h3 class="chart-card__title">Demand Changes</h3>
+                        </div>
+                      </div>
+                      ${renderTornadoChart({
+                        title: `${group.label} tornado`,
+                        items: group.items,
+                        field: 'deltaGrapiK',
+                        format: 'numberSigned'
+                      })}
+                    </article>
+                  `
+                )
+                .join('')}
+            </div>
+
+            <div class="section-subtitle">Demand Changes</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th>Product</th>
+                    <th>Lifecycle</th>
+                    <th>Variation</th>
+                    <th>Delta GRAPI K</th>
+                    <th>Driver</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${combinedDemandRows.length
+                    ? combinedDemandRows
+                        .map(
+                          (item) => `
+                            <tr>
+                              <td>${escapeHtml(item.group)}</td>
+                              <td><strong>${escapeHtml(item.product)}</strong></td>
+                              <td>${escapeHtml(item.lifecycle)}</td>
+                              <td class="${getSignedClass(item.variation)}">${formatValue(item.variation, 'percentSigned')}</td>
+                              <td class="${getSignedClass(item.deltaGrapiK)}">${formatValue(item.deltaGrapiK, 'numberSigned')}</td>
+                              <td>${escapeHtml(item.driver || 'No driver note')}</td>
+                            </tr>
+                          `
+                        )
+                        .join('')
+                    : '<tr><td colspan="6">No demand changes available.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="section-subtitle">Operational Bias</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Molecule Type</th>
+                    ${biasColumns
+                      .map((label) => `<th>${escapeHtml(label)}</th>`)
+                      .join('')}
+                    <th>Driver</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${operationalBiasRows.length
+                    ? operationalBiasRows
+                        .map(
+                          (item) => `
+                            <tr>
+                              <td><strong>${escapeHtml(item.product)}</strong></td>
+                              <td>${escapeHtml(item.moleculeType || 'N/A')}</td>
+                              ${biasColumns
+                                .map(
+                                  (label) => `
+                                    <td class="${getSignedClass(getBiasValueForLabel(item.series, label))}">
+                                      ${formatValue(getBiasValueForLabel(item.series, label), 'percentSigned')}
+                                    </td>
+                                  `
+                                )
+                                .join('')}
+                              <td>${escapeHtml(item.driver || 'No driver note')}</td>
+                            </tr>
+                          `
+                        )
+                        .join('')
+                    : `<tr><td colspan="${biasEmptyColspan}">No operational bias data available.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderNetworkCapacitySection(report) {
+        const networkCapacity = report.networkCapacity;
+        const filteredItems = filterNetworkItems(
+          networkCapacity.items,
+          state.activeNetworkProcess
+        );
+        const riskSummary = summarizeNetworkRisk(filteredItems);
+
+        return `
+          <section class="section-shell rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-lg shadow-slate-200/70 backdrop-blur">
+            <div class="section-header">
+              <div>
+                <h2>Network Capacity</h2>
+                <p>Drug substance and drug product utilization across the manufacturing network.</p>
+              </div>
+              <div class="control-group flex-col items-start gap-2 sm:items-end">
+                <span class="control-label">Process type</span>
+                <select id="networkProcessSelect" class="select min-w-[180px] rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition focus:border-blue-500 focus:ring-blue-500">
+                  <option value="All" ${state.activeNetworkProcess === 'All' ? 'selected' : ''}>All</option>
+                  <option value="DS" ${state.activeNetworkProcess === 'DS' ? 'selected' : ''}>DS</option>
+                  <option value="DP" ${state.activeNetworkProcess === 'DP' ? 'selected' : ''}>DP</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stat-grid mt-4 grid gap-4 md:grid-cols-3">
+              <article class="mini-stat rounded-2xl border border-rose-100 bg-rose-50/70 p-4">
+                <p class="mini-stat__label">Risk</p>
+                <p class="mini-stat__value">${formatValue(riskSummary.Risk, 'number')}</p>
+              </article>
+              <article class="mini-stat rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
+                <p class="mini-stat__label">Caution</p>
+                <p class="mini-stat__value">${formatValue(riskSummary.Caution, 'number')}</p>
+              </article>
+              <article class="mini-stat rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+                <p class="mini-stat__label">Acceptable</p>
+                <p class="mini-stat__value">${formatValue(riskSummary.Acceptable, 'number')}</p>
+              </article>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-sm text-slate-600">
+              <p class="font-semibold uppercase tracking-[0.18em] text-slate-500">Risk logic</p>
+              <div class="legend mt-3 flex flex-wrap gap-3">
+                <span class="legend__item"><span class="legend__dot" style="background:#d94b65;"></span>Risk: &gt;=95%</span>
+                <span class="legend__item"><span class="legend__dot" style="background:#b7791f;"></span>Caution: 86%-94%</span>
+                <span class="legend__item"><span class="legend__dot" style="background:#1c6ae4;"></span>Acceptable: 65%-85%</span>
+                <span class="legend__item"><span class="legend__dot" style="background:#0f766e;"></span>OK: &lt;65%</span>
+              </div>
+              <p class="mt-3 text-sm text-slate-500">The final Risk column takes the more severe level between Usage 2026 and Usage 2027 for each row.</p>
+            </div>
+
+            <div class="table-wrap mt-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Site</th>
+                    <th>Line</th>
+                    <th>Process Type</th>
+                    <th>Usage 2026</th>
+                    <th>MoM 2026</th>
+                    <th>Usage 2027</th>
+                    <th>MoM 2027</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredItems.length
+                    ? filteredItems
+                        .map(
+                          (item) => `
+                            <tr>
+                              <td><strong>${escapeHtml(item.site)}</strong></td>
+                              <td>${escapeHtml(item.line)}</td>
+                              <td>${escapeHtml(item.processType)}</td>
+                              <td>${renderUsagePill(item.usage2026, item.usage2026Level)}</td>
+                              <td>${formatValue(item.momVar2026, 'percentSigned')}</td>
+                              <td>${renderUsagePill(item.usage2027, item.usage2027Level)}</td>
+                              <td>${formatValue(item.momVar2027, 'percentSigned')}</td>
+                              <td>${renderRiskBadge(item.riskLabel)}</td>
+                            </tr>
+                          `
+                        )
+                        .join('')
+                    : '<tr><td colspan="8">No network capacity rows match the selected process type.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderSummaryCard(card) {
+        const className =
+          card.format === 'percentSigned' || card.format === 'numberSigned'
+            ? getSignedClass(card.value)
+            : '';
+
+        return `
+          <article class="summary-card flex min-h-[126px] flex-col rounded-3xl border p-5 shadow-lg shadow-slate-200/70 backdrop-blur ${getSummaryCardTone(card.label)}">
+            <p class="summary-card__label text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">${escapeHtml(card.label)}</p>
+            <p class="summary-card__value mt-auto pt-4 text-3xl font-semibold tracking-tight ${className || 'text-slate-900'}">${formatValue(card.value, card.format)}</p>
+          </article>
+        `;
+      }
+
+      function getSummaryCardTone(label) {
+        const normalized = String(label || '').toLowerCase();
+        if (normalized.indexOf('otif') !== -1) {
+          return 'border-blue-100 bg-gradient-to-br from-blue-50 to-white';
+        }
+        if (normalized.indexOf('forecast') !== -1) {
+          return 'border-cyan-100 bg-gradient-to-br from-cyan-50 to-white';
+        }
+        if (normalized.indexOf('bias') !== -1) {
+          return 'border-violet-100 bg-gradient-to-br from-violet-50 to-white';
+        }
+        if (normalized.indexOf('stockout') !== -1) {
+          return 'border-rose-100 bg-gradient-to-br from-rose-50 to-white';
+        }
+        if (normalized.indexOf('backlog') !== -1) {
+          return 'border-amber-100 bg-gradient-to-br from-amber-50 to-white';
+        }
+        return 'border-blue-100 bg-gradient-to-br from-slate-50 to-white';
+      }
+
+      function getRegionalCardTone(region) {
+        if (region === 'US') {
+          return 'rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white';
+        }
+        if (region === 'I8') {
+          return 'rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white';
+        }
+        return 'rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white';
+      }
+
+      function renderDemandList(items, field, format) {
+        if (!items.length) {
+          return '<div class="metric-row"><span>No data available</span></div>';
+        }
+
+        return items
+          .map(
+            (item) => `
+              <div class="metric-row">
+                <span>${escapeHtml(item.product)}</span>
+                <strong class="${getSignedClass(item[field])}">${formatValue(item[field], format)}</strong>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      function renderRiskBadge(label) {
+        const className =
+          label === 'Risk'
+            ? 'inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-rose-600'
+            : label === 'Caution'
+            ? 'inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-700'
+            : label === 'Acceptable'
+            ? 'inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700'
+            : 'inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700';
+        return `<span class="${className}">${escapeHtml(label)}</span>`;
+      }
+
+      function renderUsagePill(value, level) {
+        const className =
+          level === 'Risk'
+            ? 'inline-flex min-w-[84px] items-center justify-center rounded-full bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-600 ring-1 ring-rose-100'
+            : level === 'Caution'
+            ? 'inline-flex min-w-[84px] items-center justify-center rounded-full bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700 ring-1 ring-amber-100'
+            : level === 'Acceptable'
+            ? 'inline-flex min-w-[84px] items-center justify-center rounded-full bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 ring-1 ring-blue-100'
+            : 'inline-flex min-w-[84px] items-center justify-center rounded-full bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-100';
+        return `<span class="${className}">${escapeHtml(formatValue(value, 'percent'))}</span>`;
+      }
+
+      function filterNetworkItems(items, activeProcess) {
+        if (!activeProcess || activeProcess === 'All') {
+          return items || [];
+        }
+        return (items || []).filter((item) => item.processGroup === activeProcess);
+      }
+
+      function summarizeNetworkRisk(items) {
+        const summary = {
+          Risk: 0,
+          Caution: 0,
+          Acceptable: 0,
+          OK: 0,
+        };
+        (items || []).forEach((item) => {
+          if (Object.prototype.hasOwnProperty.call(summary, item.riskLabel)) {
+            summary[item.riskLabel] += 1;
+          }
+        });
+        return summary;
+      }
+
+      function renderLeadTimeDonut(item, total, color) {
+        const value = toChartNumber(item && item.value) || 0;
+        const safeTotal = toChartNumber(total) || 0;
+        const share = safeTotal > 0 ? value / safeTotal : 0;
+        const percentage = Math.max(0, Math.min(100, share * 100));
+        return `
+          <article class="donut-card">
+            <svg class="donut-svg" viewBox="0 0 180 120" role="img" aria-label="${escapeHtml(item.label)} share of total lead time">
+              <path class="donut-track" d="M20 96 A70 70 0 0 1 160 96" pathLength="100"></path>
+              <path class="donut-fill" d="M20 96 A70 70 0 0 1 160 96" pathLength="100" stroke="${color}" stroke-dasharray="${percentage} 100"></path>
+              <text x="90" y="84" text-anchor="middle" class="chart-axis-label" style="font-size: 18px; font-weight: 700;">${escapeHtml(formatValue(share, 'percent'))}</text>
+            </svg>
+            <p class="donut-card__label">${escapeHtml(item.label)}</p>
+            <p class="donut-card__value">${escapeHtml(formatValue(value, 'number'))} days</p>
+          </article>
+        `;
+      }
+
+      function findCurrentMetric(items, label) {
+        const match = (items || []).find((item) => item && item.label === label);
+        return match ? match.value : null;
+      }
+
+      function findSeriesByName(series, name, color) {
+        const match = (series || []).find((item) => item && item.name === name);
+        return match
+          ? { name: match.name, points: match.points, color: color || match.color }
+          : { name, points: [], color: color || SERIES_COLORS[0] };
+      }
+
+      function buildDemandGroups(report) {
+        const demandItems = (report && report.demand && report.demand.items) || [];
+        const biasProducts =
+          (report && report.operationalBias && report.operationalBias.products) || [];
+
+        return ['Bio', 'Non-Bio'].map((label) => {
+          const items = demandItems
+            .filter((item) => normalizeMoleculeGroup(item.moleculeGroup || item.molecule) === label)
+            .slice()
+            .sort(
+              (left, right) =>
+                (toChartNumber(right.deltaGrapiK) || 0) -
+                (toChartNumber(left.deltaGrapiK) || 0)
+            );
+          const groupBiasItems = biasProducts
+            .filter(
+              (item) =>
+                normalizeMoleculeGroup(item.moleculeGroup || item.moleculeType) === label
+            )
+            .slice()
+            .sort(
+              (left, right) =>
+                Math.abs(toChartNumber(right.averageBias) || 0) -
+                Math.abs(toChartNumber(left.averageBias) || 0)
+            );
+
+          return {
+            label,
+            items,
+            biasItems: groupBiasItems,
+            positiveCount: items.filter((item) => (toChartNumber(item.deltaGrapiK) || 0) > 0).length,
+            negativeCount: items.filter((item) => (toChartNumber(item.deltaGrapiK) || 0) < 0).length,
+            maxAbsoluteDelta: items.reduce((peak, item) => {
+              const value = Math.abs(toChartNumber(item.deltaGrapiK) || 0);
+              return Math.max(peak, value);
+            }, 0),
+          };
+        });
+      }
+
+      function getOperationalBiasColumns(items) {
+        const labelMap = {};
+        (items || []).forEach((item) => {
+          (item.series || []).forEach((point) => {
+            if (point && point.label) {
+              labelMap[point.label] = point.key || point.label;
+            }
+          });
+        });
+        return Object.keys(labelMap)
+          .sort((left, right) => compareSeriesKeys(labelMap[left], labelMap[right]))
+          .slice(-6);
+      }
+
+      function getBiasValueForLabel(series, label) {
+        const match = (series || []).find((point) => point.label === label);
+        return match ? match.bias : null;
+      }
+
+      function compareSeriesKeys(left, right) {
+        if (/^\d{4}-\d{2}$/.test(left) && /^\d{4}-\d{2}$/.test(right)) {
+          return left.localeCompare(right);
+        }
+        return String(left).localeCompare(String(right));
+      }
+
+      function normalizeMoleculeGroup(value) {
+        const normalized = String(value || '')
+          .toLowerCase()
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!normalized) return 'Other';
+        if (normalized.indexOf('non bio') !== -1 || normalized.indexOf('non biolog') !== -1) {
+          return 'Non-Bio';
+        }
+        if (normalized.indexOf('bio') !== -1 || normalized.indexOf('biologic') !== -1) {
+          return 'Bio';
+        }
+        return 'Other';
+      }
+
+      function renderOperationalBiasList(items) {
+        if (!items.length) {
+          return '<div class="metric-row"><span>No operational bias data available</span></div>';
+        }
+
+        return items
+          .slice(0, 6)
+          .map(
+            (item) => `
+              <div style="padding: 12px 0; border-top: 1px solid rgba(11, 31, 73, 0.08);">
+                <div class="metric-row">
+                  <span><strong>${escapeHtml(item.product)}</strong></span>
+                  <strong class="${getSignedClass(item.averageBias)}">${formatValue(item.averageBias, 'percentSigned')}</strong>
+                </div>
+                <div class="metric-row">
+                  <span>Peak absolute bias</span>
+                  <strong>${formatValue(item.maxAbsBias, 'percent')}</strong>
+                </div>
+                <p class="panel-copy" style="margin: 6px 0 0;">${escapeHtml(item.driver || 'No driver note')}</p>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      function renderLineChart(options) {
+        const series = (options.series || [])
+          .filter((item) => item && Array.isArray(item.points))
+          .map((item, index) => ({
+            name: item.name || `Series ${index + 1}`,
+            color: item.color || SERIES_COLORS[index % SERIES_COLORS.length],
+            points: item.points,
+          }));
+
+        if (!series.length) {
+          return '<div class="chart-shell"><div class="chart-empty">No historical data available.</div></div>';
+        }
+
+        const values = [];
+        series.forEach((item) => {
+          item.points.forEach((point) => {
+            const value = toChartNumber(point.value);
+            if (value !== null) {
+              values.push(value);
+            }
+          });
+        });
+
+        if (!values.length) {
+          return '<div class="chart-shell"><div class="chart-empty">No historical data available.</div></div>';
+        }
+
+        const axisRange = getAxisRange(
+          values,
+          options.format,
+          false,
+          options.axisMin,
+          options.axisMax
+        );
+        const min = axisRange.min;
+        const max = axisRange.max;
+
+        const width = 760;
+        const height = 232;
+        const padding = { top: 18, right: 16, bottom: 38, left: 60 };
+        const plotWidth = width - padding.left - padding.right;
+        const plotHeight = height - padding.top - padding.bottom;
+        const pointCount = Math.max.apply(null, series.map((item) => item.points.length));
+        const stepX = pointCount > 1 ? plotWidth / (pointCount - 1) : 0;
+        const labels = series[0].points.map((point) => point.label || '');
+        const tickEvery = pointCount > 10 ? 2 : 1;
+        const yTicks = buildTicks(min, max, 4);
+        const baselineY =
+          min < 0 && max > 0 ? scaleY(0, min, max, padding.top, plotHeight) : null;
+        const referenceLines = (options.referenceLines || [])
+          .filter((item) => toChartNumber(item.value) !== null)
+          .map((item) => {
+            const y = scaleY(item.value, min, max, padding.top, plotHeight);
+            const labelY = Math.max(padding.top + 16, y - 8);
+            return `
+              <line class="chart-zero-line" x1="${padding.left}" y1="${y.toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${y.toFixed(2)}" style="stroke:${item.color || '#0f766e'}; stroke-dasharray: 6 4;"></line>
+              <text class="chart-reference-label" x="${(width - padding.right).toFixed(2)}" y="${labelY.toFixed(2)}" text-anchor="end" style="fill:${item.color || '#0f766e'};">${escapeHtml(item.label || '')}</text>
+            `;
+          })
+          .join('');
+
+        const gridLines = yTicks
+          .map((tick) => {
+            const y = scaleY(tick, min, max, padding.top, plotHeight);
+            return `<line class="chart-grid-line" x1="${padding.left}" y1="${y.toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${y.toFixed(2)}"></line>`;
+          })
+          .join('');
+
+        const yLabelNodes = yTicks
+          .map((tick) => {
+            const y = scaleY(tick, min, max, padding.top, plotHeight);
+            return `<text class="chart-axis-label" x="${(padding.left - 8).toFixed(2)}" y="${(y + 4).toFixed(2)}" text-anchor="end">${escapeHtml(formatAxisValue(tick, options.axisLabelFormat || options.format))}</text>`;
+          })
+          .join('');
+
+        const xLabelClass = options.xLabelClass || 'chart-label';
+        const labelNodes = labels
+          .map((label, index) => {
+            if (index % tickEvery !== 0 && index !== labels.length - 1) {
+              return '';
+            }
+            const x = getLineChartX(index, pointCount, padding.left, plotWidth, stepX);
+            return `<text class="${xLabelClass}" x="${x.toFixed(2)}" y="${(height - 8).toFixed(2)}" text-anchor="${index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'}">${escapeHtml(label)}</text>`;
+          })
+          .join('');
+
+        const seriesPaths = series
+          .map((item) => {
+            const path = buildLinePath(
+              item.points,
+              min,
+              max,
+              padding,
+              plotHeight,
+              stepX,
+              pointCount,
+              plotWidth
+            );
+            const dots = item.points
+              .map((point, index) => {
+                const value = toChartNumber(point.value);
+                if (value === null) {
+                  return '';
+                }
+                const x = getLineChartX(index, pointCount, padding.left, plotWidth, stepX);
+                const y = scaleY(value, min, max, padding.top, plotHeight);
+                return `<circle class="chart-dot" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4" fill="${item.color}"></circle>`;
+              })
+              .join('');
+            return `
+              <path class="chart-path" d="${path}" stroke="${item.color}"></path>
+              ${dots}
+            `;
+          })
+          .join('');
+
+        return `
+          ${options.showLegend === false
+            ? ''
+            : `
+              <div class="legend">
+                ${series
+                  .map(
+                    (item) => `
+                      <span class="legend__item">
+                        <span class="legend__dot" style="background:${item.color};"></span>
+                        ${escapeHtml(item.name)}
+                      </span>
+                    `
+                  )
+                  .join('')}
+              </div>
+            `}
+          <div class="chart-shell">
+            <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(options.title || 'Historical chart')}">
+              <line class="chart-axis" x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${(height - padding.bottom).toFixed(2)}"></line>
+              <line class="chart-axis" x1="${padding.left}" y1="${(height - padding.bottom).toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${(height - padding.bottom).toFixed(2)}"></line>
+              ${gridLines}
+              ${baselineY !== null ? `<line class="chart-zero-line" x1="${padding.left}" y1="${baselineY.toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${baselineY.toFixed(2)}"></line>` : ''}
+              ${referenceLines}
+              ${seriesPaths}
+              ${yLabelNodes}
+              ${labelNodes}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderBarChart(options) {
+        const series = (options.series || [])
+          .filter((item) => item && Array.isArray(item.points))
+          .map((item, index) => ({
+            name: item.name || `Series ${index + 1}`,
+            color: item.color || SERIES_COLORS[index % SERIES_COLORS.length],
+            points: item.points,
+          }));
+
+        if (!series.length || !series[0].points.length) {
+          return '<div class="chart-shell"><div class="chart-empty">No historical data available.</div></div>';
+        }
+
+        const labels = series[0].points.map((point) => point.label || '');
+        const values = [];
+        series.forEach((item) => {
+          item.points.forEach((point) => {
+            const value = toChartNumber(point.value);
+            if (value !== null) {
+              values.push(value);
+            }
+          });
+        });
+
+        const width = 760;
+        const height = 232;
+        const padding = { top: 18, right: 16, bottom: 38, left: 60 };
+        const plotWidth = width - padding.left - padding.right;
+        const plotHeight = height - padding.top - padding.bottom;
+        const axisRange = getAxisRange(values.length ? values : [0, 1], options.format, true);
+        const min = axisRange.min;
+        const max = axisRange.max;
+        const yTicks = buildTicks(min, max, 4);
+        const groupSlot = labels.length ? plotWidth / labels.length : plotWidth;
+        const groupWidth = groupSlot * 0.72;
+        const barWidth = groupWidth / Math.max(series.length, 1);
+
+        const bars = labels
+          .map((label, groupIndex) => {
+            const groupStart =
+              padding.left + groupSlot * groupIndex + (groupSlot - groupWidth) / 2;
+            return series
+              .map((item, seriesIndex) => {
+                const value = toChartNumber(item.points[groupIndex] && item.points[groupIndex].value);
+                if (value === null) {
+                  return '';
+                }
+                const ratio = (value - min) / (max - min || 1);
+                const barHeight = Math.max(ratio * plotHeight, 2);
+                const x = groupStart + barWidth * seriesIndex;
+                const y = height - padding.bottom - barHeight;
+                return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(barWidth - 4, 6).toFixed(2)}" height="${barHeight.toFixed(2)}" rx="6" fill="${item.color}"></rect>`;
+              })
+              .join('');
+          })
+          .join('');
+
+        const yLabels = yTicks
+          .map((tick) => {
+            const y = scaleY(tick, min, max, padding.top, plotHeight);
+            return `
+              <line class="chart-grid-line" x1="${padding.left}" y1="${y.toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${y.toFixed(2)}"></line>
+              <text class="chart-axis-label" x="${(padding.left - 8).toFixed(2)}" y="${(y + 4).toFixed(2)}" text-anchor="end">${escapeHtml(formatAxisValue(tick, options.format))}</text>
+            `;
+          })
+          .join('');
+
+        const xLabels = labels
+          .map((label, index) => {
+            const x = padding.left + groupSlot * index + groupSlot / 2;
+            return `<text class="${options.xLabelClass || 'chart-label'}" x="${x.toFixed(2)}" y="${(height - 8).toFixed(2)}" text-anchor="middle">${escapeHtml(label)}</text>`;
+          })
+          .join('');
+
+        const valueLabels = options.showValueLabels
+          ? labels
+              .map((label, groupIndex) => {
+                const groupStart =
+                  padding.left + groupSlot * groupIndex + (groupSlot - groupWidth) / 2;
+                return series
+                  .map((item, seriesIndex) => {
+                    const value = toChartNumber(
+                      item.points[groupIndex] && item.points[groupIndex].value
+                    );
+                    if (value === null) {
+                      return '';
+                    }
+                    const ratio = (value - min) / (max - min || 1);
+                    const barHeight = Math.max(ratio * plotHeight, 2);
+                    const x = groupStart + barWidth * seriesIndex + Math.max(barWidth - 4, 6) / 2;
+                    const y = height - padding.bottom - barHeight - 6;
+                    return `<text class="chart-value-label" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle">${escapeHtml(formatAxisValue(value, options.format))}</text>`;
+                  })
+                  .join('');
+              })
+              .join('')
+          : '';
+
+        return `
+          ${options.showLegend === false
+            ? ''
+            : `
+              <div class="legend">
+                ${series
+                  .map(
+                    (item) => `
+                      <span class="legend__item">
+                        <span class="legend__dot" style="background:${item.color};"></span>
+                        ${escapeHtml(item.name)}
+                      </span>
+                    `
+                  )
+                  .join('')}
+              </div>
+            `}
+          <div class="chart-shell">
+            <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(options.title || 'Historical bar chart')}">
+              ${options.showAxis === false ? '' : `<line class="chart-axis" x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${(height - padding.bottom).toFixed(2)}"></line>`}
+              ${options.showAxis === false ? '' : `<line class="chart-axis" x1="${padding.left}" y1="${(height - padding.bottom).toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${(height - padding.bottom).toFixed(2)}"></line>`}
+              ${options.showAxis === false ? '' : yLabels}
+              ${bars}
+              ${valueLabels}
+              ${xLabels}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderTornadoChart(options) {
+        const items = (options.items || [])
+          .filter((item) => toChartNumber(item[options.field]) !== null)
+          .slice()
+          .sort(
+            (left, right) =>
+              (toChartNumber(right[options.field]) || 0) -
+              (toChartNumber(left[options.field]) || 0)
+          );
+
+        if (!items.length) {
+          return '<div class="chart-shell"><div class="chart-empty">No demand change data available.</div></div>';
+        }
+
+        const width = 760;
+        const rowHeight = 34;
+        const height = Math.max(180, items.length * rowHeight + 42);
+        const padding = { top: 26, right: 44, bottom: 14, left: 200 };
+        const plotWidth = width - padding.left - padding.right;
+        const zeroX = padding.left + plotWidth / 2;
+        const halfWidth = plotWidth / 2 - 12;
+        const maxAbs = Math.max.apply(
+          null,
+          items.map((item) => Math.abs(toChartNumber(item[options.field]) || 0))
+        ) || 1;
+
+        const rows = items
+          .map((item, index) => {
+            const value = toChartNumber(item[options.field]) || 0;
+            const barLength = (Math.abs(value) / maxAbs) * halfWidth;
+            const y = padding.top + index * rowHeight + 6;
+            const x = value >= 0 ? zeroX : zeroX - barLength;
+            const valueLabelX = value >= 0 ? x + barLength + 8 : x - 8;
+            const valueAnchor = value >= 0 ? 'start' : 'end';
+            const fill = value >= 0 ? '#1c6ae4' : '#d94b65';
+            return `
+              <line class="chart-grid-line" x1="${padding.left}" y1="${(y + 9).toFixed(2)}" x2="${(width - padding.right).toFixed(2)}" y2="${(y + 9).toFixed(2)}"></line>
+              <text class="chart-axis-label" x="16" y="${(y + 13).toFixed(2)}" text-anchor="start">${escapeHtml(item.product)}</text>
+              <rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(barLength, 2).toFixed(2)}" height="18" rx="7" fill="${fill}"></rect>
+              <text class="chart-tornado-value" x="${valueLabelX.toFixed(2)}" y="${(y + 13).toFixed(2)}" text-anchor="${valueAnchor}">${escapeHtml(formatValue(value, options.format || 'numberSigned'))}</text>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="chart-shell">
+            <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(options.title || 'Tornado chart')}">
+              ${rows}
+            </svg>
+          </div>
+        `;
+      }
+
+      function buildLinePath(points, min, max, padding, plotHeight, stepX, pointCount, plotWidth) {
+        let path = '';
+        points.forEach((point, index) => {
+          const value = toChartNumber(point.value);
+          if (value === null) {
+            return;
+          }
+          const x = getLineChartX(index, pointCount, padding.left, plotWidth, stepX);
+          const y = scaleY(value, min, max, padding.top, plotHeight);
+          const previous = index > 0 ? toChartNumber(points[index - 1].value) : null;
+          path += `${previous === null ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)} `;
+        });
+        return path.trim();
+      }
+
+      function getLineChartX(index, pointCount, left, plotWidth, stepX) {
+        return pointCount > 1 ? left + stepX * index : left + plotWidth / 2;
+      }
+
+      function buildTicks(min, max, segments) {
+        const ticks = [];
+        const safeSegments = Math.max(segments || 1, 1);
+        for (let index = 0; index <= safeSegments; index += 1) {
+          ticks.push(max - ((max - min) / safeSegments) * index);
+        }
+        return ticks;
+      }
+
+      function getAxisRange(values, format, clampZeroForPositive, forcedMin, forcedMax) {
+        const numericValues = (values || []).filter((value) => toChartNumber(value) !== null);
+        if (
+          typeof forcedMin === 'number' &&
+          !Number.isNaN(forcedMin) &&
+          typeof forcedMax === 'number' &&
+          !Number.isNaN(forcedMax)
+        ) {
+          return { min: forcedMin, max: forcedMax };
+        }
+        if (!numericValues.length) {
+          return { min: 0, max: 1 };
+        }
+        const rawMin = Math.min.apply(null, numericValues);
+        const rawMax = Math.max.apply(null, numericValues);
+        const padding = format && format.indexOf('percent') === 0 ? 0.1 : 10;
+        let min = rawMin - padding;
+        let max = rawMax + padding;
+        if (clampZeroForPositive && rawMin >= 0) {
+          min = Math.max(0, min);
+        }
+        if (min === max) {
+          max = min + (format && format.indexOf('percent') === 0 ? 0.2 : 20);
+        }
+        return { min, max };
+      }
+
+      function formatAxisValue(value, format) {
+        const number = toChartNumber(value);
+        if (number === null) {
+          return '--';
+        }
+        if (format === 'percent1') return `${(number * 100).toFixed(1)}%`;
+        if (format === 'percent') return `${Math.round(number * 100)}%`;
+        if (format === 'percentSigned') return `${number >= 0 ? '+' : ''}${Math.round(number * 100)}%`;
+        if (format === 'numberSigned') return `${number >= 0 ? '+' : ''}${Math.round(number).toLocaleString()}`;
+        if (format === 'number') return `${Math.round(number).toLocaleString()}`;
+        return String(number);
+      }
+
+      function scaleY(value, min, max, top, plotHeight) {
+        return top + ((max - value) / (max - min)) * plotHeight;
+      }
+
+      function toChartNumber(value) {
+        if (value === null || value === '' || typeof value === 'undefined') {
+          return null;
+        }
+        const number = Number(value);
+        return Number.isNaN(number) ? null : number;
+      }
+
+      function getSignedClass(value) {
+        const number = toChartNumber(value);
+        if (number === null || number === 0) {
+          return '';
+        }
+        return number > 0 ? 'positive' : 'negative';
+      }
+
+      function formatValue(value, format) {
+        const number = toChartNumber(value);
+        if (number === null) {
+          return '--';
+        }
+        if (format === 'percent1') return `${(number * 100).toFixed(1)}%`;
+        if (format === 'percent') return `${Math.round(number * 100)}%`;
+        if (format === 'percentSigned') return `${number >= 0 ? '+' : ''}${Math.round(number * 100)}%`;
+        if (format === 'numberSigned') return `${number >= 0 ? '+' : ''}${Math.round(number).toLocaleString()}`;
+        if (format === 'number') return Math.round(number).toLocaleString();
+        return escapeHtml(String(value));
+      }
+
+      function formatTimestamp(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? 'Unavailable' : date.toLocaleString();
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function syncUrl() {
+        if (!window.history || !state.activeMonthKey) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('month', state.activeMonthKey);
+        window.history.replaceState({}, '', url.toString());
+      }
+    </script>
+  </body>
+</html>
