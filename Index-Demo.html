@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>Performance Pack - Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                500: '#3b82f6',
+                700: '#1d4ed8',
+                900: '#1e3a8a',
+                950: '#172554',
+              },
+            },
+            boxShadow: {
+              executive: '0 24px 60px rgba(15, 23, 42, 0.10)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* === DESIGN TOKENS === */
+      :root {
+        /* Colors */
+        --bg: #eef5ff;
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-strong: #ffffff;
+        --ink: #0b1f49;
+        --muted: #5f77a5;
+        --line: rgba(11, 31, 73, 0.12);
+        --blue-950: #08245d;
+        --blue-900: #0b2f74;
+        --blue-800: #0f4db3;
+        --blue-700: #1c6ae4;
+        --blue-600: #3d82eb;
+        --blue-100: #dbeafe;
+        --blue-050: #eff6ff;
+        --alert: #d94b65;
+        --alert-soft: #ffe5ea;
+        --warning: #b7791f;
+        --warning-soft: #fff4de;
+        --success: #0f766e;
+        --success-soft: #daf5f2;
+
+        /* Spacing & Sizing */
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --shadow: 0 24px 48px rgba(11, 31, 73, 0.10);
+        
+        /* Transitions */
+        --transition-fast: 120ms ease;
+        --transition-base: 200ms ease;
+      }
+
+      /* === BASE STYLES === */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background:
+          radial-gradient(circle at top left, rgba(28, 106, 228, 0.12), transparent 22%),
+          radial-gradient(circle at top right, rgba(11, 47, 116, 0.08), transparent 18%),
+          linear-gradient(180deg, #f7fbff 0%, var(--bg) 100%);
+        color: var(--ink);
+        font-family: 'Inter', sans-serif;
+      }
+
+      /* === LAYOUT COMPONENTS === */
+      .shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 22px 26px;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-900) 44%, var(--blue-700) 100%);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: '';
+        position: absolute;
+        right: -70px;
+        bottom: -90px;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .hero-subtitle {
+        margin: 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.74);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(36px, 5vw, 58px);
+        line-height: 0.95;
+      }
+
+      .hero-meta {
+        margin-top: 10px;
+        font-size: 13px;
+        color: rgba(255,255,255,0.80);
+      }
+
+      #app { margin-top: 20px; }
+
+      .loading,
+      .error,
+      .empty {
+        padding: 38px;
+        border-radius: var(--radius-xl);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        text-align: center;
+      }
+
+      .controls,
+      .summary-grid,
+      .app-layout {
+        margin-top: 18px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .select {
+        min-width: 230px;
+        border: 1px solid rgba(15, 77, 179, 0.18);
+        border-radius: 999px;
+        padding: 11px 16px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+      }
+
+      /* === CARD & SECTION STYLES === */
+      .summary-card,
+      .section-shell,
+      .section-nav {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .summary-card {
+        padding: 18px;
+        background: var(--surface);
+      }
+
+      .summary-card__label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .summary-card__value {
+        margin: 10px 0 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      .summary-card__value.negative { color: var(--alert); }
+      .summary-card__value.positive { color: var(--success); }
+
+      .app-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .content-stage {
+        min-width: 0;
+      }
+
+      .section-shell {
+        padding: 22px;
+        background: var(--surface);
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: end;
+        margin-bottom: 18px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 26px;
+      }
+
+      .section-header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+
+      /* === GRID SYSTEMS === */
+      .story-grid,
+      .pair-grid,
+      .stat-grid,
+      .panel-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .story-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: stretch;
+      }
+
+      .pair-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      /* === NAVIGATION - TABS (CSS PURO) === */
+      .section-nav {
+        position: sticky;
+        top: 24px;
+        padding: 18px;
+        background: linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 100%);
+        color: #fff;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+      }
+
+      .section-nav h3 {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.76);
+      }
+
+      .section-nav__list {
+        display: grid;
+        gap: 10px;
+      }
+
+      /**
+       * Tab Button Styling - Base State
+       * Base styling for inactive tabs
+       */
+      .section-nav__button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        transition: all var(--transition-fast);
+        user-select: none;
+        position: relative;
+      }
+
+      /**
+       * Tab Button Hover State
+       * Applies only to inactive tabs (not .is-active)
+       * Shows subtle visual feedback without being intrusive
+       */
+      .section-nav__button:hover:not(.is-active) {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.20);
+        transform: translateY(-1px);
+      }
+
+      /**
+       * Tab Button Active State
+       * Highlights the current active tab with gradient background
+       * and enhanced shadow for visual hierarchy
+       */
+      .section-nav__button.is-active {
+        background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+        color: var(--blue-950);
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(11, 31, 73, 0.15);
+        font-weight: 600;
+      }
+
+      /**
+       * Tab Button Focus State (Accessibility)
+       * Visible outline for keyboard navigation
+       * WCAG AA compliant
+       */
+      .section-nav__button:focus-visible {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+      }
+
+      /**
+       * Tab Button Press State
+       * Provides tactile feedback on click/touch
+       */
+      .section-nav__button:active {
+        transform: scale(0.98);
+      }
+
+      .section-nav__label {
+        display: grid;
+        gap: 2px;
+      }
+
+      .section-nav__title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .section-nav__meta {
+        font-size: 11px;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        transition: color var(--transition-fast), opacity var(--transition-fast);
+      }
+
+      /**
+       * Active Tab Meta Text
+       * Updates color and opacity for active state
+       */
+      .section-nav__button.is-active .section-nav__meta {
+        color: var(--blue-700);
+        opacity: 0.8;
+      }
+
+      .footer-note {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: var(--radius-lg);
+        background: rgba(255,255,255,0.78);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .demo-badge {
+        display: inline-block;
+        background: var(--warning-soft);
+        color: var(--warning);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 8px;
+      }
+
+      /* === RESPONSIVE DESIGN === */
+      @media (max-width: 1180px) {
+        .app-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .section-nav {
+          position: static;
+          order: -1;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .summary-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .pair-grid,
+        .stat-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shell { padding: 14px; }
+
+        .hero,
+        .section-shell {
+          padding: 18px;
+        }
+
+        .select {
+          min-width: 100%;
+        }
+
+        .section-nav {
+          border-radius: 0;
+          padding: 14px;
+        }
+
+        .section-nav__button {
+          padding: 12px 14px;
+          font-size: 13px;
+        }
+
+        .section-nav__title {
+          font-size: 13px;
+        }
+
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Demo-specific styles */
+      .section-content {
+        padding: 20px;
+        background: var(--surface-strong);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--line);
+      }
+
+      .section-content h3 {
+        margin: 0 0 12px;
+        color: var(--ink);
+        font-size: 18px;
+      }
+
+      .section-content p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <div class="shell mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <header class="hero rounded-[28px] bg-gradient-to-br from-brand-950 via-brand-900 to-brand-500 text-white shadow-executive ring-1 ring-white/10">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0">
+            <p class="hero-subtitle">Digital version</p>
+            <h1>Performance Pack</h1>
+            <div class="hero-meta" id="heroMeta">Demo Preview</div>
+            <div class="demo-badge">🎨 Preview Demo - CSS Puro</div>
+          </div>
+          <div id="heroControls" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75 backdrop-blur-sm">
+            Loading month...
+          </div>
+        </div>
+      </header>
+
+      <main id="app" class="mt-5">
+        <section class="loading rounded-3xl border border-slate-200/80 bg-white/90 px-6 py-12 text-center text-slate-500 shadow-lg shadow-slate-200/70 backdrop-blur">Loading the report...</section>
+      </main>
+    </div>
+
+    <script>
+      /**
+       * === DEMO CONFIGURATION ===
+       * Mock data for preview purposes
+       */
+      const DEMO_MONTHS = [
+        { key: 'jan-2024', label: 'January 2024' },
+        { key: 'feb-2024', label: 'February 2024' },
+        { key: 'mar-2024', label: 'March 2024' },
+      ];
+
+      const DEMO_REPORTS = {
+        'jan-2024': {
+          summaryCards: [
+            { label: 'Total Revenue', value: 125400, format: 'number' },
+            { label: 'Growth Rate', value: 12.5, format: 'percent1' },
+            { label: 'Uptime SLA', value: 99.9, format: 'percent1' },
+            { label: 'Active Users', value: 5234, format: 'number' },
+            { label: 'MoM Change', value: 5.2, format: 'percentSigned' },
+            { label: 'Performance Score', value: 98.3, format: 'percent1' },
+          ],
+        },
+        'feb-2024': {
+          summaryCards: [
+            { label: 'Total Revenue', value: 138600, format: 'number' },
+            { label: 'Growth Rate', value: 10.5, format: 'percent1' },
+            { label: 'Uptime SLA', value: 99.95, format: 'percent1' },
+            { label: 'Active Users', value: 6100, format: 'number' },
+            { label: 'MoM Change', value: 16.5, format: 'percentSigned' },
+            { label: 'Performance Score', value: 98.7, format: 'percent1' },
+          ],
+        },
+        'mar-2024': {
+          summaryCards: [
+            { label: 'Total Revenue', value: 142300, format: 'number' },
+            { label: 'Growth Rate', value: 2.7, format: 'percent1' },
+            { label: 'Uptime SLA', value: 99.92, format: 'percent1' },
+            { label: 'Active Users', value: 6450, format: 'number' },
+            { label: 'MoM Change', value: 5.7, format: 'percentSigned' },
+            { label: 'Performance Score', value: 98.5, format: 'percent1' },
+          ],
+        },
+      };
+
+      const SECTION_DEFS = [
+        { id: 'service-overview', label: 'Service Overview', order: '01' },
+        { id: 'constraints', label: 'Constraints', order: '02' },
+        { id: 'demand-overview', label: 'Demand Overview', order: '03' },
+        { id: 'network-capacity', label: 'Network Capacity', order: '04' },
+      ];
+
+      const FORMAT_CONFIG = Object.freeze({
+        percent1: { precision: 1, suffix: '%' },
+        percent: { precision: 0, suffix: '%' },
+        percentSigned: { precision: 0, suffix: '%', signed: true },
+        number: { precision: 0 },
+      });
+
+      /**
+       * === APPLICATION STATE ===
+       */
+      const state = {
+        activeMonthKey: 'jan-2024',
+        activeSection: 'service-overview',
+      };
+
+      /**
+       * === INITIALIZATION ===
+       */
+      document.addEventListener('DOMContentLoaded', initializeApp);
+
+      function initializeApp() {
+        // Simulate server delay
+        setTimeout(() => {
+          renderApp();
+        }, 300);
+      }
+
+      /**
+       * === RENDERING ===
+       */
+
+      function renderApp() {
+        updateHeroMeta();
+        renderMonthSelector();
+        renderMainContent();
+        bindEventListeners();
+      }
+
+      function updateHeroMeta() {
+        const element = document.getElementById('heroMeta');
+        if (element) {
+          element.textContent = `Last updated ${new Date().toLocaleString()}`;
+        }
+      }
+
+      function renderMonthSelector() {
+        const months = DEMO_MONTHS.map((month) => 
+          `<option value="${month.key}" ${month.key === state.activeMonthKey ? 'selected' : ''}>
+            ${escapeHtml(month.label)}
+          </option>`
+        ).join('');
+
+        const selectorHtml = `
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/65">Select month</span>
+            <select id="monthSelect" class="select min-w-[180px] rounded-xl border border-white/10 bg-white/92 px-3 py-2 text-sm font-medium text-slate-800 shadow-none transition">
+              ${months}
+            </select>
+          </div>
+        `;
+        
+        const heroControls = document.getElementById('heroControls');
+        if (heroControls) {
+          heroControls.innerHTML = selectorHtml;
+        }
+      }
+
+      function renderMainContent() {
+        const report = DEMO_REPORTS[state.activeMonthKey];
+        const summaryCardsHtml = report.summaryCards
+          .map(renderSummaryCard)
+          .join('');
+
+        const mainHtml = `
+          <section class="summary-grid mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+            ${summaryCardsHtml}
+          </section>
+
+          <div class="app-layout mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
+            <div class="content-stage min-w-0">
+              ${renderActiveSection()}
+            </div>
+
+            <aside class="section-nav">
+              <h3>Sections</h3>
+              <div class="section-nav__list">
+                ${SECTION_DEFS.map(renderSectionButton).join('')}
+              </div>
+            </aside>
+          </div>
+
+          <section class="footer-note">
+            💡 Este es un preview demo. Los datos son de ejemplo. Haz clic en los tabs de la derecha para cambiar de sección.
+          </section>
+        `;
+
+        const app = document.getElementById('app');
+        if (app) {
+          app.innerHTML = mainHtml;
+        }
+      }
+
+      function renderSummaryCard(card) {
+        const value = formatValue(card.value, card.format);
+        return `
+          <div class="summary-card">
+            <p class="summary-card__label">${escapeHtml(card.label)}</p>
+            <p class="summary-card__value">${value}</p>
+          </div>
+        `;
+      }
+
+      function renderSectionButton(section) {
+        const isActive = state.activeSection === section.id ? 'is-active' : '';
+        return `
+          <button class="section-nav__button ${isActive}" data-section="${section.id}" aria-pressed="${isActive === 'is-active'}">
+            <div class="section-nav__label">
+              <div class="section-nav__title">${escapeHtml(section.label)}</div>
+              <div class="section-nav__meta">${escapeHtml(section.order)}</div>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderActiveSection() {
+        const sectionContent = {
+          'service-overview': {
+            title: '📊 Service Overview',
+            content: `
+              <p>This section displays key performance indicators for your service infrastructure.</p>
+              <p>✅ Uptime: 99.9% SLA compliance</p>
+              <p>✅ Response Time: 145ms (P95)</p>
+              <p>✅ Error Rate: 0.02%</p>
+            `,
+          },
+          'constraints': {
+            title: '⚠️ Constraints',
+            content: `
+              <p>Operational constraints and limitations affecting the system.</p>
+              <p>🔴 Database CPU: 78% (approaching limit)</p>
+              <p>🟡 Network bandwidth: 62% utilized</p>
+              <p>🟢 Storage: 45% capacity</p>
+            `,
+          },
+          'demand-overview': {
+            title: '📈 Demand Overview',
+            content: `
+              <p>Analysis of user demand and traffic patterns.</p>
+              <p>📍 Peak Hours: 14:00 - 18:00 UTC</p>
+              <p>📍 Average Load: 4,500 req/s</p>
+              <p>📍 Max Recorded: 12,300 req/s</p>
+            `,
+          },
+          'network-capacity': {
+            title: '🌐 Network Capacity',
+            content: `
+              <p>Network infrastructure and capacity planning details.</p>
+              <p>🔗 Primary Region: 90 Gbps total capacity</p>
+              <p>🔗 Current Utilization: 34 Gbps (37%)</p>
+              <p>🔗 Available Headroom: 56 Gbps</p>
+            `,
+          },
+        };
+
+        const section = sectionContent[state.activeSection] || sectionContent['service-overview'];
+
+        return `
+          <section class="section-shell">
+            <div class="section-header">
+              <h2>${section.title}</h2>
+            </div>
+            <div class="section-content">
+              ${section.content}
+            </div>
+          </section>
+        `;
+      }
+
+      /**
+       * === UTILITY FUNCTIONS ===
+       */
+
+      function formatValue(value, format) {
+        if (value === null || value === undefined) return '—';
+        
+        const cfg = FORMAT_CONFIG[format] || FORMAT_CONFIG.number;
+        let formatted = Number(value).toFixed(cfg.precision);
+        
+        if (cfg.signed && value > 0) {
+          formatted = '+' + formatted;
+        }
+        
+        return formatted + (cfg.suffix || '');
+      }
+
+      function escapeHtml(text) {
+        const map = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;',
+        };
+        return String(text).replace(/[&<>"']/g, (c) => map[c]);
+      }
+
+      /**
+       * === EVENT HANDLING ===
+       */
+
+      function bindEventListeners() {
+        // Month selector
+        const monthSelect = document.getElementById('monthSelect');
+        if (monthSelect) {
+          monthSelect.addEventListener('change', (event) => {
+            state.activeMonthKey = event.target.value;
+            renderApp();
+          });
+        }
+
+        // Section navigation
+        document.querySelectorAll('[data-section]').forEach((button) => {
+          button.addEventListener('click', () => {
+            state.activeSection = button.dataset.section;
+            renderApp();
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
